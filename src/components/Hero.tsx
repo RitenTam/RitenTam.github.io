@@ -1,185 +1,302 @@
-import { useRef, useState } from "react";
-import type { PointerEvent as ReactPointerEvent } from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
-import { ArrowRight, Atom, Box, Mail, Server, Sparkles } from "lucide-react";
-import { premiumEaseOut, revealUp } from "@/lib/motion";
+import { useState } from "react";
+import { ArrowRight, Mail } from "lucide-react";
 
 const cutoutImage = "/hero-cutout.png";
-
-const containerVariants = {
-  hidden: {},
-  show: {
-    transition: {
-      staggerChildren: 0.12,
-      delayChildren: 0.1,
-    },
-  },
-};
-
-const itemVariants = revealUp;
-
-const headlineVariants = {
-  hidden: { opacity: 0, y: 20 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.8, ease: premiumEaseOut },
-  },
-};
-
-const imageVariants = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: { duration: 0.8, ease: premiumEaseOut, delay: 0.5 },
-  },
-};
-
-const FallbackPortrait = () => (
-  <div className="absolute inset-0 flex items-end justify-center overflow-hidden bg-[radial-gradient(circle_at_50%_20%,rgba(0,0,0,0.03),transparent_58%),linear-gradient(180deg,rgba(248,249,250,0.9),rgba(241,245,249,0.95))] dark:bg-[radial-gradient(circle_at_50%_20%,rgba(124,58,237,0.28),transparent_46%),linear-gradient(180deg,rgba(15,23,42,0.95),rgba(2,6,23,0.98))]">
-    <div className="absolute inset-x-8 bottom-6 h-56 rounded-full bg-[radial-gradient(circle_at_center,rgba(0,0,0,0.03),transparent_72%)] blur-3xl dark:hidden" />
-    <div className="absolute inset-x-10 bottom-12 hidden h-52 rounded-full bg-[#7c3aed]/25 blur-3xl dark:block" />
-    <div className="absolute inset-x-14 bottom-10 hidden h-36 rounded-full bg-[#2563eb]/20 blur-2xl dark:block" />
-    <div className="relative mb-8 flex h-[78%] w-[84%] items-end justify-center rounded-[2.25rem] border border-black/10 bg-white/35 p-8 shadow-[0_20px_70px_rgba(15,23,42,0.2)] dark:border-white/10 dark:bg-white/5 dark:shadow-[0_30px_90px_rgba(2,6,23,0.45)]">
-      <div className="absolute inset-4 rounded-[1.75rem] border border-black/5 bg-[radial-gradient(circle_at_50%_20%,rgba(15,23,42,0.03),transparent_44%),linear-gradient(180deg,rgba(255,255,255,0.5),rgba(255,255,255,0.2))] dark:border-white/5 dark:bg-[radial-gradient(circle_at_50%_20%,rgba(124,58,237,0.12),transparent_42%),linear-gradient(180deg,rgba(255,255,255,0.05),rgba(255,255,255,0.01))]" />
-      <div className="relative z-10 mb-6 flex h-44 w-44 items-center justify-center rounded-full border border-black/10 bg-white/45 text-center shadow-[0_0_90px_rgba(0,0,0,0.08)] dark:border-white/10 dark:bg-white/5 dark:shadow-[0_0_80px_rgba(124,58,237,0.24)]">
-        <span className="text-4xl font-semibold tracking-[0.3em] text-[#1a1a1a]/90 dark:text-white/82">RT</span>
-      </div>
-    </div>
-  </div>
-);
+const stardustRingParticles = [
+  { x: "8%", y: "44%", size: "3px", delay: "0s", duration: "3.2s", hue: "255, 255, 255" },
+  { x: "11%", y: "58%", size: "2px", delay: "0.3s", duration: "2.7s", hue: "196, 181, 253" },
+  { x: "18%", y: "30%", size: "2px", delay: "0.6s", duration: "3.1s", hue: "186, 230, 253" },
+  { x: "22%", y: "67%", size: "3px", delay: "0.2s", duration: "2.9s", hue: "255, 255, 255" },
+  { x: "30%", y: "24%", size: "2px", delay: "0.5s", duration: "3.3s", hue: "221, 214, 254" },
+  { x: "38%", y: "72%", size: "2px", delay: "0.9s", duration: "2.8s", hue: "191, 219, 254" },
+  { x: "46%", y: "20%", size: "3px", delay: "0.1s", duration: "3.4s", hue: "255, 255, 255" },
+  { x: "56%", y: "74%", size: "2px", delay: "0.8s", duration: "2.6s", hue: "196, 181, 253" },
+  { x: "65%", y: "23%", size: "2px", delay: "0.4s", duration: "3s", hue: "186, 230, 253" },
+  { x: "74%", y: "70%", size: "3px", delay: "0.7s", duration: "2.9s", hue: "255, 255, 255" },
+  { x: "82%", y: "31%", size: "2px", delay: "0.35s", duration: "3.5s", hue: "221, 214, 254" },
+  { x: "89%", y: "56%", size: "3px", delay: "0.95s", duration: "2.8s", hue: "255, 255, 255" },
+] as const;
 
 const Hero = () => {
-  const sectionRef = useRef<HTMLElement | null>(null);
   const [hasImageError, setHasImageError] = useState(false);
 
-  const pointerX = useMotionValue(0);
-  const pointerY = useMotionValue(0);
-  const springX = useSpring(pointerX, { stiffness: 120, damping: 20, mass: 0.4 });
-  const springY = useSpring(pointerY, { stiffness: 120, damping: 20, mass: 0.4 });
-
-  const imageX = useTransform(springX, [-0.5, 0.5], [-18, 18]);
-  const imageY = useTransform(springY, [-0.5, 0.5], [-14, 14]);
-
-  const handlePointerMove = (event: ReactPointerEvent<HTMLElement>) => {
-    const bounds = sectionRef.current?.getBoundingClientRect();
-
-    if (!bounds) {
-      return;
-    }
-
-    const nextX = (event.clientX - bounds.left) / bounds.width - 0.5;
-    const nextY = (event.clientY - bounds.top) / bounds.height - 0.5;
-
-    pointerX.set(nextX);
-    pointerY.set(nextY);
-  };
-
-  const resetPointer = () => {
-    pointerX.set(0);
-    pointerY.set(0);
-  };
-
   return (
-    <section
-      ref={sectionRef}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={resetPointer}
-      className="relative min-h-screen overflow-hidden bg-[#f8f9fa] text-[#1a1a1a] dark:bg-[#020617] dark:text-white"
-    >
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_20%,rgba(0,0,0,0.03),transparent_42%),radial-gradient(circle_at_78%_26%,rgba(100,116,139,0.08),transparent_34%),radial-gradient(circle_at_70%_78%,rgba(0,0,0,0.03),transparent_38%),linear-gradient(180deg,#f8f9fa_0%,#f8f9fa_100%)] dark:bg-[radial-gradient(circle_at_18%_20%,rgba(124,58,237,0.22),transparent_32%),radial-gradient(circle_at_78%_26%,rgba(59,130,246,0.16),transparent_26%),radial-gradient(circle_at_70%_78%,rgba(124,58,237,0.12),transparent_28%),linear-gradient(180deg,#020617_0%,#020617_100%)]" />
-      <div className="absolute inset-0 bg-[linear-gradient(rgba(100,116,139,0.08)_1px,transparent_1px),linear-gradient(90deg,rgba(100,116,139,0.08)_1px,transparent_1px)] bg-[size:60px_60px] opacity-30 [mask-image:radial-gradient(circle_at_center,black,transparent_78%)] dark:bg-[linear-gradient(rgba(148,163,184,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(148,163,184,0.05)_1px,transparent_1px)] dark:opacity-20" />
-      <div className="absolute inset-0 opacity-45 [background:radial-gradient(circle_at_center,rgba(0,0,0,0.03),transparent_62%)] dark:opacity-40 dark:[background:radial-gradient(circle_at_center,rgba(255,255,255,0.08),transparent_58%)]" />
+    <section className="hero relative min-h-screen overflow-hidden bg-[#020617] text-[#e2e8f0]">
+      <style>{`
+        .stars-small {
+          pointer-events: none;
+          background:
+            radial-gradient(1px 1px at 10% 20%, rgba(255, 255, 255, 0.35), transparent),
+            radial-gradient(1px 1px at 30% 60%, rgba(255, 255, 255, 0.3), transparent),
+            radial-gradient(1px 1px at 50% 30%, rgba(255, 255, 255, 0.28), transparent),
+            radial-gradient(1px 1px at 70% 80%, rgba(255, 255, 255, 0.5), transparent),
+            radial-gradient(1px 1px at 90% 40%, rgba(255, 255, 255, 0.6), transparent),
+            radial-gradient(1px 1px at 72% 30%, rgba(255, 255, 255, 0.55), transparent),
+            radial-gradient(1px 1px at 76% 58%, rgba(255, 255, 255, 0.58), transparent),
+            radial-gradient(1px 1px at 82% 48%, rgba(255, 255, 255, 0.62), transparent),
+            radial-gradient(1px 1px at 86% 70%, rgba(196, 181, 253, 0.45), transparent);
+          background-size: 300px 300px;
+        }
 
-      <div className="relative mx-auto flex min-h-screen max-w-7xl items-center px-6 py-16 lg:px-8 lg:py-20">
-        <div className="grid w-full items-center gap-14 lg:grid-cols-[1.02fr_0.98fr] lg:items-end lg:gap-10">
-          <motion.div variants={containerVariants} initial="hidden" animate="show" className="relative z-10 max-w-2xl lg:self-end">
-            <motion.div
-              variants={itemVariants}
-              className="mb-6 inline-flex items-center gap-2 rounded-full border border-black/10 bg-white/55 px-4 py-2 text-sm text-[#64748b] backdrop-blur-[10px] dark:border-white/10 dark:bg-white/5 dark:text-white/70"
-            >
-              <Sparkles size={14} className="text-[#a78bfa]" />
-              Full-stack engineer and product builder
-            </motion.div>
+        .stars-medium {
+          pointer-events: none;
+          background:
+            radial-gradient(1.5px 1.5px at 20% 40%, rgba(255, 255, 255, 0.7), transparent),
+            radial-gradient(1.5px 1.5px at 60% 20%, rgba(255, 255, 255, 0.82), transparent),
+            radial-gradient(1.5px 1.5px at 80% 60%, rgba(255, 255, 255, 0.92), transparent),
+            radial-gradient(1.5px 1.5px at 74% 44%, rgba(255, 255, 255, 0.88), transparent),
+            radial-gradient(1.5px 1.5px at 84% 36%, rgba(196, 181, 253, 0.8), transparent);
+          background-size: 400px 400px;
+        }
 
-            <motion.h1
-              variants={headlineVariants}
-              className="max-w-xl text-5xl font-bold leading-[1.1] tracking-tight text-balance text-[#1a1a1a] sm:text-6xl lg:text-7xl xl:text-[5.3rem] dark:text-white"
-            >
-              Build systems, not just websites.
-            </motion.h1>
+        .stars-bright {
+          pointer-events: none;
+          background:
+            radial-gradient(2.5px 2.5px at 70% 50%, #ffffff, transparent),
+            radial-gradient(3px 3px at 75% 60%, #c4b5fd, transparent),
+            radial-gradient(2.5px 2.5px at 80% 40%, #ffffff, transparent),
+            radial-gradient(3px 3px at 65% 55%, #a78bfa, transparent);
+          background-repeat: no-repeat;
+          opacity: 0.9;
+        }
 
-            <motion.p variants={itemVariants} className="mt-6 max-w-[42ch] text-base font-light leading-8 text-[#64748b] sm:text-lg lg:text-xl dark:text-[#e2e8f0]">
+        .cutout-shell {
+          position: relative;
+          isolation: isolate;
+          display: inline-block;
+          overflow: visible;
+        }
+
+        .cutout-stardust-outer {
+          position: absolute;
+          inset: clamp(-7.5rem, -5.8vw, -4.8rem);
+          pointer-events: none;
+          z-index: 7;
+          mix-blend-mode: screen;
+          background:
+            radial-gradient(1px 1px at 10% 42%, rgba(255, 255, 255, 0.86), transparent),
+            radial-gradient(1px 1px at 15% 57%, rgba(255, 255, 255, 0.82), transparent),
+            radial-gradient(1px 1px at 20% 29%, rgba(191, 219, 254, 0.8), transparent),
+            radial-gradient(1px 1px at 26% 66%, rgba(221, 214, 254, 0.82), transparent),
+            radial-gradient(1px 1px at 32% 37%, rgba(255, 255, 255, 0.84), transparent),
+            radial-gradient(1px 1px at 38% 73%, rgba(196, 181, 253, 0.8), transparent),
+            radial-gradient(1px 1px at 45% 32%, rgba(255, 255, 255, 0.82), transparent),
+            radial-gradient(1px 1px at 51% 62%, rgba(186, 230, 253, 0.8), transparent),
+            radial-gradient(1px 1px at 57% 27%, rgba(255, 255, 255, 0.84), transparent),
+            radial-gradient(1px 1px at 63% 71%, rgba(221, 214, 254, 0.8), transparent),
+            radial-gradient(1px 1px at 69% 40%, rgba(255, 255, 255, 0.82), transparent),
+            radial-gradient(1px 1px at 75% 61%, rgba(191, 219, 254, 0.78), transparent),
+            radial-gradient(1px 1px at 82% 34%, rgba(255, 255, 255, 0.84), transparent),
+            radial-gradient(1px 1px at 88% 54%, rgba(196, 181, 253, 0.8), transparent),
+            radial-gradient(2px 2px at 18% 49%, rgba(255, 255, 255, 0.96), transparent),
+            radial-gradient(2px 2px at 34% 44%, rgba(196, 181, 253, 0.94), transparent),
+            radial-gradient(2px 2px at 49% 58%, rgba(255, 255, 255, 0.96), transparent),
+            radial-gradient(2px 2px at 66% 47%, rgba(186, 230, 253, 0.94), transparent),
+            radial-gradient(2px 2px at 80% 52%, rgba(221, 214, 254, 0.94), transparent),
+            radial-gradient(3px 3px at 41% 51%, rgba(255, 255, 255, 0.98), transparent),
+            radial-gradient(3px 3px at 72% 49%, rgba(196, 181, 253, 0.97), transparent);
+          filter: blur(0.7px) drop-shadow(0 0 10px rgba(167, 139, 250, 0.66));
+          opacity: 0.92;
+          -webkit-mask-image: radial-gradient(ellipse at 50% 58%, transparent 46%, rgba(0, 0, 0, 0.96) 56%, rgba(0, 0, 0, 1) 74%, transparent 92%);
+          mask-image: radial-gradient(ellipse at 50% 58%, transparent 46%, rgba(0, 0, 0, 0.96) 56%, rgba(0, 0, 0, 1) 74%, transparent 92%);
+          animation: cutout-stardust-twinkle 3.8s ease-in-out infinite alternate;
+        }
+
+        .cutout-stardust-outer::before {
+          content: "";
+          position: absolute;
+          inset: 0;
+          background:
+            radial-gradient(1px 1px at 12% 52%, rgba(255, 255, 255, 0.74), transparent),
+            radial-gradient(1px 1px at 24% 36%, rgba(196, 181, 253, 0.74), transparent),
+            radial-gradient(1px 1px at 36% 66%, rgba(255, 255, 255, 0.74), transparent),
+            radial-gradient(1px 1px at 52% 30%, rgba(125, 211, 252, 0.72), transparent),
+            radial-gradient(1px 1px at 64% 72%, rgba(221, 214, 254, 0.72), transparent),
+            radial-gradient(1px 1px at 76% 34%, rgba(255, 255, 255, 0.74), transparent),
+            radial-gradient(1px 1px at 88% 58%, rgba(196, 181, 253, 0.72), transparent),
+            radial-gradient(2px 2px at 29% 48%, rgba(255, 255, 255, 0.86), transparent),
+            radial-gradient(2px 2px at 58% 52%, rgba(125, 211, 252, 0.84), transparent),
+            radial-gradient(2px 2px at 82% 44%, rgba(255, 255, 255, 0.86), transparent);
+          filter: blur(1.2px);
+          opacity: 0.74;
+        }
+
+        .cutout-stardust-outer::after {
+          content: "";
+          position: absolute;
+          inset: 0;
+          background:
+            radial-gradient(1px 1px at 12% 46%, rgba(255, 255, 255, 0.56), transparent),
+            radial-gradient(1px 1px at 24% 54%, rgba(191, 219, 254, 0.54), transparent),
+            radial-gradient(1px 1px at 35% 43%, rgba(255, 255, 255, 0.56), transparent),
+            radial-gradient(1px 1px at 48% 55%, rgba(196, 181, 253, 0.54), transparent),
+            radial-gradient(1px 1px at 61% 45%, rgba(255, 255, 255, 0.56), transparent),
+            radial-gradient(1px 1px at 73% 57%, rgba(191, 219, 254, 0.52), transparent),
+            radial-gradient(1px 1px at 85% 44%, rgba(255, 255, 255, 0.56), transparent);
+          filter: blur(2.1px);
+          opacity: 0.5;
+        }
+
+        .cutout-stardust-ring {
+          position: absolute;
+          inset: clamp(-8rem, -6vw, -5.1rem);
+          pointer-events: none;
+          z-index: 8;
+          -webkit-mask-image: radial-gradient(ellipse at 50% 58%, transparent 45%, rgba(0, 0, 0, 0.98) 54%, rgba(0, 0, 0, 1) 77%, transparent 92%);
+          mask-image: radial-gradient(ellipse at 50% 58%, transparent 45%, rgba(0, 0, 0, 0.98) 54%, rgba(0, 0, 0, 1) 77%, transparent 92%);
+        }
+
+        .cutout-stardust-particle {
+          position: absolute;
+          left: var(--x);
+          top: var(--y);
+          width: var(--size);
+          height: var(--size);
+          border-radius: 999px;
+          background: rgb(var(--hue));
+          box-shadow:
+            0 0 9px rgba(var(--hue), 0.78),
+            0 0 16px rgba(var(--hue), 0.56);
+          opacity: 0.82;
+          animation:
+            cutout-stardust-particle-float var(--duration) ease-in-out var(--delay) infinite alternate,
+            cutout-stardust-particle-flicker calc(var(--duration) * 0.92) ease-in-out var(--delay) infinite;
+          transform: translate3d(0, 0, 0) scale(1);
+          will-change: transform, opacity;
+        }
+
+        .cutout-stardust-ring::before {
+          content: "";
+          position: absolute;
+          inset: 0;
+          border-radius: 999px;
+          background: radial-gradient(ellipse at center, rgba(196, 181, 253, 0.12) 38%, rgba(125, 211, 252, 0.08) 55%, transparent 72%);
+          filter: blur(16px);
+          opacity: 0.55;
+        }
+
+        @keyframes cutout-stardust-twinkle {
+          0% {
+            opacity: 0.72;
+          }
+
+          50% {
+            opacity: 0.98;
+          }
+
+          100% {
+            opacity: 0.78;
+          }
+        }
+
+        @keyframes cutout-stardust-particle-float {
+          0% {
+            transform: translate3d(0, 1px, 0) scale(0.88);
+          }
+
+          50% {
+            transform: translate3d(0, -3px, 0) scale(1.06);
+          }
+
+          100% {
+            transform: translate3d(0, -1px, 0) scale(0.94);
+          }
+        }
+
+        @keyframes cutout-stardust-particle-flicker {
+          0% {
+            opacity: 0.32;
+          }
+
+          45% {
+            opacity: 0.98;
+          }
+
+          100% {
+            opacity: 0.44;
+          }
+        }
+
+        .hero-img {
+          filter:
+            drop-shadow(0 0 60px rgba(139, 92, 246, 0.6))
+            drop-shadow(0 0 120px rgba(139, 92, 246, 0.4));
+        }
+      `}</style>
+
+      <div className="stars-small absolute inset-0 z-0" aria-hidden="true"></div>
+
+      <div className="stars-medium absolute inset-0 z-0" aria-hidden="true"></div>
+
+      <div className="stars-bright absolute inset-0 z-0" aria-hidden="true"></div>
+
+      <div className="content relative z-10 mx-auto flex min-h-screen w-full max-w-7xl items-center px-7 pb-[100px] pt-[140px] sm:px-12 lg:px-16 xl:px-20">
+        <div className="flex w-full flex-col items-center gap-12 lg:flex-row lg:items-center lg:gap-8">
+          <div className="w-full flex-1 text-center lg:text-left">
+            <h1 className="font-heading text-[2.65rem] font-semibold leading-[0.97] tracking-tighter text-[#e2e8f0] max-[430px]:text-[2.2rem] sm:text-[3.6rem] lg:text-[4.45rem] xl:text-[5rem]">
+              Build systems,
+              <br className="hidden sm:block" />
+              not just websites.
+            </h1>
+
+            <p className="mx-auto mt-7 max-w-[38ch] text-base leading-relaxed text-[#a1a1aa] max-[430px]:mt-6 max-[430px]:text-[0.98rem] sm:text-lg lg:mx-0">
               I design and develop full-stack applications that solve real-world problems.
-            </motion.p>
+            </p>
 
-            <motion.div variants={itemVariants} className="mt-10 flex flex-col gap-4 sm:flex-row">
+            <div className="mt-12 flex flex-col items-center gap-6 max-[430px]:mt-10 max-[430px]:w-full max-[430px]:gap-4 sm:flex-row sm:justify-center lg:justify-start">
               <a
                 href="#projects"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-3.5 font-semibold text-[#020617] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#f5f3ff] hover:shadow-[0_18px_40px_rgba(124,58,237,0.24)]"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-[#b794ff]/45 bg-gradient-to-r from-[#5b21b6] via-[#7c3aed] to-[#8b5cf6] px-7 text-base font-semibold text-white shadow-[0_0_20px_rgba(124,58,237,0.6)] transition-all duration-300 hover:shadow-[0_0_32px_rgba(124,58,237,0.72)] max-[430px]:w-full sm:w-auto"
               >
                 View Projects
                 <ArrowRight size={18} />
               </a>
+
               <a
                 href="#contact"
-                className="inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 font-medium text-[#64748b] transition-all duration-300 hover:-translate-y-0.5 hover:bg-black/5 hover:text-[#475569] dark:text-[#94a3b8] dark:hover:bg-white/10 dark:hover:text-[#cbd5e1]"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-white/22 bg-white/[0.06] px-6 text-base font-medium text-[#e2e8f0] backdrop-blur-xl transition-all duration-300 hover:border-white/35 hover:bg-white/[0.1] max-[430px]:w-full sm:w-auto"
               >
                 Contact Me
                 <Mail size={18} />
               </a>
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
 
-          <motion.div
-            variants={imageVariants}
-            initial="hidden"
-            animate="show"
-            style={{ x: imageX, y: imageY }}
-            className="relative mx-auto flex w-full max-w-[28rem] justify-center pl-8 lg:ml-auto lg:self-end lg:justify-end"
-          >
-            <motion.div animate={{ y: [0, -8, 0] }} transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }} className="relative w-fit translate-y-4">
-              <div className="absolute left-[-8%] top-[6%] z-[40] animate-float rounded-2xl border border-white/10 bg-[#0f172a]/92 px-3 py-2 text-white backdrop-blur-md dark:border-white/12 dark:bg-[#0f172a]/85 dark:text-white/88" style={{ animationDuration: "6.2s" }}>
-                <span className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.18em]">
-                  <Server size={14} className="text-[#7dd3fc]" />
-                  Node
-                </span>
-              </div>
-
-              <div className="absolute right-[-10%] top-[42%] z-[40] -translate-y-1/2 animate-float rounded-2xl border border-[#c4b5fd]/45 bg-[#1e1b4b]/92 px-4 py-2 text-white backdrop-blur-md dark:border-[#c4b5fd]/40 dark:bg-[#111827]/90" style={{ animationDelay: "0.8s", animationDuration: "5.8s" }}>
-                <span className="flex items-center gap-2 text-sm font-semibold tracking-wide">
-                  <Atom size={15} className="text-[#c4b5fd]" />
-                  React
-                </span>
-              </div>
-
-              <div className="absolute bottom-[14%] right-[-2%] z-[15] animate-float rounded-2xl border border-white/10 bg-[#0f172a]/92 px-3 py-2 text-white backdrop-blur-md dark:border-white/12 dark:bg-[#0f172a]/85 dark:text-white/88" style={{ animationDelay: "1.8s", animationDuration: "6.8s" }}>
-                <span className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.18em]">
-                  <Box size={14} className="text-[#f97316]" />
-                  Bun
-                </span>
-              </div>
-
+          <div className="w-full flex-1 lg:flex lg:justify-end">
+            <div className="cutout-shell relative isolate mt-12 sm:mt-14 lg:mt-20">
               {hasImageError ? (
-                <div className="relative z-[20] h-[300px] w-[230px] max-w-[80vw] sm:h-[360px] sm:w-[280px] lg:h-[450px] lg:w-[340px]">
-                  <FallbackPortrait />
-                </div>
+                <div className="hero-img relative z-10 ml-auto h-[60vh] w-[20rem] rounded-[2.6rem] bg-[linear-gradient(155deg,rgba(226,232,240,0.08),rgba(15,23,42,0.03)_58%,rgba(124,58,237,0.14))] max-[430px]:h-[52vh] max-[430px]:w-[18rem] sm:w-[22rem] lg:h-[72vh] lg:w-[24vw]" />
               ) : (
-                <motion.img
-                  src={cutoutImage}
-                  alt="Portrait cutout of Riten Tam"
-                  className="relative z-[20] h-auto w-auto max-h-[300px] max-w-[80vw] object-contain object-bottom drop-shadow-[0_0_48px_rgba(0,0,0,0.12)] sm:max-h-[360px] lg:max-h-[450px] dark:drop-shadow-[0_0_30px_rgba(168,85,247,0.3)]"
-                  style={{
-                    maskImage: "linear-gradient(to bottom, black 70%, transparent 100%)",
-                    WebkitMaskImage: "linear-gradient(to bottom, black 70%, transparent 100%)",
-                  }}
-                  onError={() => setHasImageError(true)}
-                  animate={{ y: [0, -6, 0] }}
-                  transition={{ duration: 6.8, repeat: Infinity, ease: "easeInOut" }}
-                />
+                <>
+                  <div className="cutout-stardust-outer" aria-hidden="true"></div>
+                  <div className="cutout-stardust-ring" aria-hidden="true">
+                    {stardustRingParticles.map((particle, index) => (
+                      <span
+                        key={`${particle.x}-${particle.y}-${index}`}
+                        className="cutout-stardust-particle"
+                        style={
+                          {
+                            "--x": particle.x,
+                            "--y": particle.y,
+                            "--size": particle.size,
+                            "--delay": particle.delay,
+                            "--duration": particle.duration,
+                            "--hue": particle.hue,
+                          } as React.CSSProperties
+                        }
+                      ></span>
+                    ))}
+                  </div>
+                  <img
+                    src={cutoutImage}
+                    alt="Portrait cutout"
+                    onError={() => setHasImageError(true)}
+                    className="hero-img relative z-10 ml-auto h-[62vh] w-auto max-w-none scale-105 object-contain object-bottom max-[430px]:h-[52vh] sm:h-[68vh] lg:h-[78vh]"
+                  />
+                </>
               )}
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
